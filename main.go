@@ -49,7 +49,7 @@ func main() {
 			// 创建托盘图标。菜单里的项由 trayMenu 生成。
 			tray, err := app.SetSystemTray(gui.SystemTrayCfg{
 				// 鼠标悬停时显示的提示。
-				Tooltip: "go-gui 托盘菜单",
+				Tooltip: "go-gui",
 				// 图标数据。
 				IconPNG: trayIcon,
 				// 菜单内容。
@@ -82,6 +82,9 @@ func trayMenu(w *gui.Window) []gui.NativeMenuItemCfg {
 	visible := w.IsVisible()
 
 	return []gui.NativeMenuItemCfg{
+		// 菜单顶部放框架名，点不动，只是标题。
+		{Text: "go-gui", Disabled: true},
+		{Separator: true},
 		// 已经可见时不用再显示。
 		{ID: "show", Text: "显示窗口", Disabled: visible},
 		// 已经隐藏时不用再隐藏。
@@ -121,7 +124,7 @@ func handleTrayAction(app *gui.App, w *gui.Window, id string) {
 	// 窗口可见性变了，菜单项的禁用状态也要跟着变。
 	if app2.Tray != nil {
 		app.UpdateSystemTray(app2.Tray, gui.SystemTrayCfg{
-			Tooltip:  "go-gui 托盘菜单",
+			Tooltip:  "go-gui",
 			IconPNG:  trayIcon,
 			Menu:     trayMenu(w),
 			OnAction: func(id string) { handleTrayAction(app, w, id) },
