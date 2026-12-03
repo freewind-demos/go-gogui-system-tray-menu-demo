@@ -1,5 +1,21 @@
 # Go + Go-Gui 系统托盘菜单演示
 
+## ⚠️ 先说运行环境：Intel Mac 跑不起来
+
+go-gui 从 **v0.99.0** 起砍掉了 darwin/amd64：macOS 后端改用 purego 调 AppKit / Metal，float 和 struct 传参依赖 arm64 trampoline，只在 Apple Silicon 上成立。在 Intel Mac 上，任何走到 `backend.Run` 的程序都会在**链接阶段**失败：
+
+```
+relocation target .../gui/backend.macOS_requires_arm64__Intel_Macs_are_not_supported not defined
+```
+
+这不是性能问题，也不是少装了什么，改代码绕不过去。`go vet`、交叉编译到 arm64、`gui/backend/soft` 离屏渲染都不受影响，只有真正开窗口不行。
+
+想看到窗口，三条路：
+
+- 换 Apple Silicon 的 Mac（本 demo 就是按 v0.101 写的，直接能跑）
+- 换 Linux（X11）或 Windows，已在 Ubuntu 22.04 上验证过
+- 把依赖降到 **v0.98.0** 及更早：那时的 macOS 后端是 cgo + Objective-C，Intel Mac 能编译能跑，但组件和 API 与 v0.101 有出入，代码要改
+
 ## 简介
 
 菜单栏里常驻一个图标，悬停提示和菜单顶部都写着框架名 `go-gui`，点它弹出菜单：显示窗口、隐藏窗口、关于、退出。关闭窗口不会退出程序，只是收进托盘，再从菜单里叫回来。
@@ -12,7 +28,7 @@
 
 - Go 1.26+
 - Linux 需要 X11 和一套支持 StatusNotifierItem 的面板（XFCE、KDE 面板都行）
-- macOS 需要 Apple Silicon：go-gui 从 v0.101 起只支持 arm64 的 macOS
+- macOS 需要 Apple Silicon（Intel Mac 见开头说明）
 
 ### 运行
 
