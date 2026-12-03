@@ -37,7 +37,7 @@ func main() {
 	// 主窗口。
 	w := gui.NewWindow(gui.WindowCfg{
 		State:  &App{Status: "托盘已就绪"},
-		Title:  "系统托盘",
+		Title:  "go-gui - 系统托盘",
 		Width:  520,
 		Height: 320,
 		// 点关闭按钮时收进托盘，而不是退出。
